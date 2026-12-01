@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { pickTheme } from '../../lib/theme.js';
 
 const NOTE_IMAGE_FILES = import.meta.glob(
@@ -86,7 +86,14 @@ function parseBlocks(markdown) {
     const image = parseImageMarkdown(trimmed);
     if (image) {
       flushParagraph();
-      blocks.push({ type: 'image', ...image });
+      const prev = blocks[blocks.length - 1];
+      if (prev?.type === 'image') {
+        blocks[blocks.length - 1] = { type: 'imageRow', images: [prev, image] };
+      } else if (prev?.type === 'imageRow') {
+        prev.images.push(image);
+      } else {
+        blocks.push({ type: 'image', ...image });
+      }
       continue;
     }
 
@@ -150,6 +157,42 @@ function InlineText({ text, isDark }) {
   );
 }
 
+// Consecutive images share one row; each image's width follows its aspect ratio so the row heights line up.
+function ImageRow({ images, isDark }) {
+  const theme = pickTheme(isDark);
+  const [ratios, setRatios] = useState({});
+  const captions = images.map((image) => image.alt).filter(Boolean);
+
+  return (
+    <figure className="my-10">
+      <div className="flex flex-col items-start gap-3 md:flex-row">
+        {images.map((image, i) => (
+          <img
+            key={i}
+            src={resolveImageSrc(image.src)}
+            alt={image.alt}
+            onLoad={(e) => {
+              const { naturalWidth, naturalHeight } = e.currentTarget;
+              setRatios((prev) => ({ ...prev, [i]: naturalWidth / naturalHeight }));
+            }}
+            style={{ flexGrow: ratios[i] ?? 1 }}
+            className={`h-auto w-full min-w-0 rounded-[6px] border transition-colors duration-700 md:basis-0 ${theme(
+              'border-zinc-800/80',
+              'border-zinc-200'
+            )}`}
+            loading="lazy"
+          />
+        ))}
+      </div>
+      {captions.length > 0 && (
+        <figcaption className={`mt-3 text-center text-sm transition-colors duration-700 ${theme('text-zinc-500', 'text-zinc-500')}`}>
+          {captions.join(' · ')}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 export default function NoteLayout({ markdown, meta, isDark }) {
   const theme = pickTheme(isDark);
   const blocks = useMemo(() => parseBlocks(markdown), [markdown]);
@@ -206,6 +249,10 @@ export default function NoteLayout({ markdown, meta, isDark }) {
                 )}
               </figure>
             );
+          }
+
+          if (block.type === 'imageRow') {
+            return <ImageRow key={idx} images={block.images} isDark={isDark} />;
           }
 
           if (block.type === 'spotify') {
