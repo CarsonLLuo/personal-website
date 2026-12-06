@@ -64,17 +64,40 @@ function getGravityPieceClass(gravityMode) {
   return `hero-gravity-piece hero-gravity-piece--${gravityMode}`;
 }
 
-function renderFallingText(text, seedBase, gravityMode, fallVh, options) {
-  return Array.from(text).map((char, index) => (
-    <span
-      key={`${char}-${index}`}
-      aria-hidden="true"
-      className={getGravityPieceClass(gravityMode)}
-      style={getGravityPieceStyle(gravityMode, seedBase + index * 1.7, fallVh, options)}
-    >
-      {char === ' ' ? '\u00A0' : char}
-    </span>
-  ));
+function renderFallingText(text, seedBase, gravityMode, fallVh, options, enabled = true) {
+  if (!enabled) {
+    return text;
+  }
+
+  let charIndex = 0;
+
+  return text.split(/(\s+)/).map((token, tokenIndex) => {
+    if (!token) return null;
+
+    if (/^\s+$/.test(token)) {
+      charIndex += token.length;
+      return token;
+    }
+
+    return (
+      <span key={`${token}-${tokenIndex}`} className="inline-block whitespace-nowrap">
+        {Array.from(token).map((char) => {
+          const currentIndex = charIndex;
+          charIndex += 1;
+          return (
+            <span
+              key={`${char}-${currentIndex}`}
+              aria-hidden="true"
+              className={getGravityPieceClass(gravityMode)}
+              style={getGravityPieceStyle(gravityMode, seedBase + currentIndex * 1.7, fallVh, options)}
+            >
+              {char}
+            </span>
+          );
+        })}
+      </span>
+    );
+  });
 }
 
 export default function HeroSection({ isDark, loadStage, showNav }) {
@@ -142,7 +165,7 @@ export default function HeroSection({ isDark, loadStage, showNav }) {
     >
       {shouldRenderHeroScene && <HeroScene isDark={isDark} loadStage={loadStage} gravityEnabled={gravityEnabled} />}
 
-      <div className="pointer-events-none absolute inset-0">
+      <div className="pointer-events-none absolute inset-0 z-10">
         {loadStage >= 1 && (
           <div className="absolute top-1/2 left-1/2 w-full max-w-4xl -translate-x-1/2 -translate-y-1/2 px-6">
             <div className="relative">
@@ -163,7 +186,7 @@ export default function HeroSection({ isDark, loadStage, showNav }) {
                   aria-label={heroContent.name}
                   className={`animate-hero-line-2 font-display text-[11px] tracking-[0.2em] uppercase transition-colors duration-700 ${theme('text-zinc-500', 'text-zinc-400')}`}
                 >
-                  {renderFallingText(heroContent.name, 20, gravityPieceMode, 44, { xRange: 18, yJitter: 10, rotateRange: 10 })}
+                  {renderFallingText(heroContent.name, 20, gravityPieceMode, 44, { xRange: 18, yJitter: 10, rotateRange: 10 }, gravityMotionAllowed)}
                 </p>
               </div>
               <h1
@@ -176,7 +199,7 @@ export default function HeroSection({ isDark, loadStage, showNav }) {
                       xRange: 26,
                       yJitter: 12,
                       rotateRange: 16,
-                    })}
+                    }, gravityMotionAllowed)}
                   </span>
                 ))}
               </h1>
@@ -195,7 +218,7 @@ export default function HeroSection({ isDark, loadStage, showNav }) {
                         xRange: 18,
                         yJitter: 8,
                         rotateRange: 10,
-                      })}
+                      }, gravityMotionAllowed)}
                     </span>
                   ))}
                 </p>
@@ -220,7 +243,7 @@ export default function HeroSection({ isDark, loadStage, showNav }) {
                           xRange: 20,
                           yJitter: 10,
                           rotateRange: 10,
-                        })}
+                        }, gravityMotionAllowed)}
                       </p>
                     ))}
                   </div>

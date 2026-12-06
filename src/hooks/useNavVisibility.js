@@ -1,15 +1,30 @@
 import { useEffect, useState } from 'react';
 
+const SCROLL_DELTA_THRESHOLD = 6;
+
 export function useNavVisibility(isHome) {
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
 
   useEffect(() => {
     const threshold = isHome ? window.innerHeight * 0.08 : 120;
+    let lastScrollY = window.scrollY;
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > threshold);
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollY;
+
+      if (currentY <= threshold) {
+        setIsHidden(false);
+      } else if (delta > SCROLL_DELTA_THRESHOLD) {
+        setIsHidden(true);
+      } else if (delta < -SCROLL_DELTA_THRESHOLD) {
+        setIsHidden(false);
+      }
+
+      lastScrollY = currentY;
     };
 
-    setIsScrolled(false);
+    setIsHidden(false);
     window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
@@ -17,5 +32,5 @@ export function useNavVisibility(isHome) {
     };
   }, [isHome]);
 
-  return isScrolled;
+  return isHidden;
 }

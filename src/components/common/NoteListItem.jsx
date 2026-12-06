@@ -48,7 +48,7 @@ export default function NoteListItem({ note, isDark, variant = 'full', onNavigat
         <div className={`flex-1 font-display text-base transition-colors duration-200 ${isClickable ? theme('text-zinc-200 group-hover:text-white', 'text-zinc-800 group-hover:text-black') : theme('text-zinc-400', 'text-zinc-500')}`}>
           {note.title}
         </div>
-        <div className={`w-20 shrink-0 text-right font-display text-xs tabular-nums transition-colors duration-500 ${theme('text-zinc-500', 'text-zinc-400')}`}>
+        <div className={`shrink-0 text-left font-display text-xs tabular-nums transition-colors duration-500 sm:w-24 sm:text-right ${theme('text-zinc-500', 'text-zinc-400')}`}>
           {note.date}
           <span className={`transition-opacity duration-200 ${isClickable ? 'opacity-0 group-hover:opacity-100' : 'opacity-0'}`}> ↗</span>
         </div>

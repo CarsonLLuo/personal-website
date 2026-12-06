@@ -697,22 +697,30 @@ export default function HeroScene({ isDark, loadStage, gravityEnabled = false })
 
         const baseOpacity = currentIsDark
           ? particle.opacityFactor * 0.05 + 0.03
-          : particle.opacityFactor * 0.15 + 0.08;
+          : particle.opacityFactor * 0.065 + 0.035;
 
         let targetOpacity = 0;
         if (currentLoadStage >= 2) {
           const glowMultiplier = distance < glowRadius ? (currentIsDark ? 1.85 : 1.55) : 1;
-          targetOpacity = Math.min(baseOpacity * glowMultiplier, currentIsDark ? 0.19 : 0.29);
+          targetOpacity = Math.min(baseOpacity * glowMultiplier, currentIsDark ? 0.19 : 0.16);
+        }
+
+        if (!isDraggedParticle && !gravityActive && targetOpacity > 0) {
+          const normX = (particle.x - width * 0.46) / Math.max(width * 0.32, 260);
+          const normY = (particle.y - height * 0.5) / Math.max(height * 0.24, 150);
+          const centerDist = Math.sqrt(normX * normX + normY * normY);
+          const centerFade = clamp(centerDist, 0.3, 1);
+          targetOpacity *= centerFade;
         }
 
         if (gravityActive && currentLoadStage >= 2) {
-          targetOpacity = Math.max(targetOpacity, currentIsDark ? 0.1 : 0.16);
+          targetOpacity = Math.max(targetOpacity, currentIsDark ? 0.1 : 0.12);
         }
         if (isDraggedParticle) {
-          targetOpacity = Math.max(targetOpacity, currentIsDark ? 0.28 : 0.38);
+          targetOpacity = Math.max(targetOpacity, currentIsDark ? 0.28 : 0.3);
         }
         if (hasReleasedCloth) {
-          targetOpacity = Math.max(targetOpacity, currentIsDark ? 0.22 : 0.32);
+          targetOpacity = Math.max(targetOpacity, currentIsDark ? 0.22 : 0.24);
         }
 
         particle.currentOpacity += (targetOpacity - particle.currentOpacity) * 0.05;
